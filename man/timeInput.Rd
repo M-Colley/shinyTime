@@ -19,7 +19,9 @@ timeInput(
 
 \item{label}{Display label for the control, or \code{NULL} for no label.}
 
-\item{value}{The desired time value. Must be a instance of \code{\link{DateTimeClasses}}.}
+\item{value}{The desired time value. Must be an instance of \code{\link{DateTimeClasses}},
+\code{\link[hms]{hms}}, a character string in \code{hh:mm:ss} format, or \code{""} / \code{NA}
+to clear the input.}
 
 \item{seconds}{Show input for seconds. Defaults to TRUE.}
 

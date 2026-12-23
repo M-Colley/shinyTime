@@ -11,7 +11,9 @@
 #' \code{\link[hms]{hms}} class. For a simple example app see \code{\link{shinyTimeExample}}.
 #'
 #' @inheritParams shiny::textInput
-#' @param value The desired time value. Must be a instance of \code{\link{DateTimeClasses}}.
+#' @param value The desired time value. Must be an instance of \code{\link{DateTimeClasses}},
+#'   \code{\link[hms]{hms}}, a character string in `hh:mm:ss` format, or \code{""} / \code{NA}
+#'   to clear the input.
 #' @param seconds Show input for seconds. Defaults to TRUE.
 #' @param minute.steps Round time to multiples of \code{minute.steps} (should be a whole number).
 #' If not NULL sets \code{seconds} to \code{FALSE}.
@@ -62,6 +64,7 @@ timeInput <- function(inputId, label, value = NULL, seconds = TRUE,
                       minute.steps = NULL, use.civilian = FALSE, width = NULL) {
   if(is.null(value)) value <- getDefaultTime()
   if(is.character(value)) value <- strptime(value, format = "%T")
+  if(is.logical(value) && length(value) == 1L && is.na(value)) value <- as.POSIXlt(NA)
   if(!is.null(minute.steps)) {
     stopifnot(is.wholenumber(minute.steps))
     seconds = F
@@ -80,7 +83,9 @@ timeInput <- function(inputId, label, value = NULL, seconds = TRUE,
     min_hour <- "1"
     max_hour <- "12"
     value_hour <- as.numeric(value_list$hour)
-    if(value_hour == 0){
+    if(is.na(value_hour)){
+      value_hour <- ""
+    } else if(value_hour == 0){
       value_hour <- 12
     } else if(value_hour > 12){
       value_hour <- value_hour - 12
@@ -126,11 +131,11 @@ timeInput <- function(inputId, label, value = NULL, seconds = TRUE,
           tags$select(
             tags$option(
               value = "AM", "AM",
-              selected = if(value_list$civilian == "AM") TRUE else NULL
+              selected = if(isTRUE(value_list$civilian == "AM")) TRUE else NULL
             ),
             tags$option(
               value = "PM", "PM",
-              selected = if(value_list$civilian == "PM") TRUE else NULL
+              selected = if(isTRUE(value_list$civilian == "PM")) TRUE else NULL
             ),
             style = htmltools::css(`min-width` = shiny::validateCssUnit("70px"),
                                    flex = "1 1 auto"),
@@ -147,7 +152,9 @@ timeInput <- function(inputId, label, value = NULL, seconds = TRUE,
 #' Change the label and/or value of a time input
 #'
 #' @inheritParams shiny::updateTextInput
-#' @param value The desired time value. Must be a instance of \code{\link{DateTimeClasses}}.
+#' @param value The desired time value. Must be an instance of \code{\link{DateTimeClasses}},
+#'   \code{\link[hms]{hms}}, a character string in `hh:mm:ss` format, or \code{""} / \code{NA}
+#'   to clear the input.
 #'
 #' @family shinyTime functions
 #'

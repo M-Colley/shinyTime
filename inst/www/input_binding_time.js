@@ -86,19 +86,21 @@ $.extend(timeInputBinding, {
     var $civilian = $(el).find('.shinytime-civilian');
     if ($civilian.length > 0) {
       var civilian = $civilian.val();
-      var hour = parseInt(values[0], 10);
-      if (civilian == 'AM') {
-        if (hour == 12) {
-          // 12:00 AM is 00:00 in 24-hour notation
-          hour = 0;
+      if (values[0] !== null && !isNaN(values[0])) {
+        var hour = parseInt(values[0], 10);
+        if (civilian == 'AM') {
+          if (hour == 12) {
+            // 12:00 AM is 00:00 in 24-hour notation
+            hour = 0;
+          }
+        } else if (civilian == 'PM') {
+          if (hour < 12) {
+            // 12:00 PM is 12:00 in 24-hour notation
+            hour += 12;
+          }
         }
-      } else if (civilian == 'PM') {
-        if (hour < 12) {
-          // 12:00 PM is 12:00 in 24-hour notation
-          hour += 12;
-        }
+        values[0] = hour;
       }
-      values[0] = hour;
     } else {
       var civilian = null;
     }
@@ -112,6 +114,10 @@ $.extend(timeInputBinding, {
   },
   setValue: function(el, value) {
     var $inputs = $(el).find('input');
+    if (!value || isNaN(parseInt(value.hour, 10)) || isNaN(parseInt(value.min, 10))) {
+      $inputs.val('');
+      return;
+    }
     // format minute step
     minuteSteps = $inputs.eq(1).attr("step");
     if(minuteSteps && minuteSteps != 1) value = roundTime(value, minuteSteps);

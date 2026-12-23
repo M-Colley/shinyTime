@@ -14,7 +14,9 @@ updateTimeInput(session, inputId, label = NULL, value = NULL)
 
 \item{label}{The label to set for the input object.}
 
-\item{value}{The desired time value. Must be a instance of \code{\link{DateTimeClasses}}.}
+\item{value}{The desired time value. Must be an instance of \code{\link{DateTimeClasses}},
+\code{\link[hms]{hms}}, a character string in \code{hh:mm:ss} format, or \code{""} / \code{NA}
+to clear the input.}
 }
 \description{
 Change the label and/or value of a time input

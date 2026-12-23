@@ -28,11 +28,16 @@ dropNulls <- function(x) {
 #' @keywords internal
 dateToTimeList <- function(value){
   if(is.null(value)) return(NULL)
+  if(is.character(value)) value <- timeStringToDate(value)
   posixlt_value <- unclass(as.POSIXlt(value))
   time_list <- lapply(posixlt_value[c('hour', 'min', 'sec')], function(x) {
-    sprintf("%02d", trunc(x))
+    res <- sprintf("%02d", trunc(x))
+    res[is.na(x)] <- ""
+    res
   })
-  time_list[["civilian"]] <- ifelse(posixlt_value$hour < 12, "AM", "PM")
+  civ <- ifelse(posixlt_value$hour < 12, "AM", "PM")
+  civ[is.na(posixlt_value$hour)] <- ""
+  time_list[["civilian"]] <- civ
   return(time_list)
 }
 
